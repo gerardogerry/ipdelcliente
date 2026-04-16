@@ -1,54 +1,36 @@
-const ipElement = document.getElementById("ip");
-const continentElement = document.getElementById("continent");
-const cityElement = document.getElementById("city");
-const button = document.getElementById("btn");
+import { ApiService } from "./apiService.js";
+import { UI } from "./ui.js";
 
-// API KEY
-const API_KEY = "c5fb4bbc5eff449fac09e2adab950479";
+const api = new ApiService();
+const ui = new UI(document.getElementById("dataContainer"));
+const btn = document.getElementById("btn");
 
-// Función principal
-async function obtenerGeolocalizacion() {
+async function cargarDatos() {
     try {
-        // 1. Obtener IP pública
-        const ipResponse = await fetch("https://api.ipify.org?format=json");
-        const ipData = await ipResponse.json();
-        const ip = ipData.ip;
+        const ipData = await api.getIP();
+        const geoData = await api.getGeo(ipData.ip);
 
-        ipElement.textContent = ip;
+        const datos = [
+            { label: "IP", value: ipData.ip, icon: "🌐" },
+            { label: "Continente", value: geoData.location.continent_name, icon: "🌍" },
+            { label: "País", value: geoData.location.country_name, icon: "🏳️" },
+            { label: "Ciudad", value: geoData.location.city, icon: "🏙️" },
+            { label: "Latitud", value: geoData.location.latitude, icon: "📍" },
+            { label: "Longitud", value: geoData.location.longitude, icon: "📍" },
+            { label: "ISP", value: geoData.asn.organization, icon: "📡" },
+            { label: "Zona Horaria", value: geoData.time_zone.name, icon: "⏰" },
+            { label: "Hora", value: geoData.time_zone.current_time, icon: "🕒" },
+            { label: "Moneda", value: geoData.currency.name, icon: "💰" }
+        ];
 
-        // 2. Obtener geolocalización
-        const geoResponse = await fetch(`https://api.ipgeolocation.io/v3/ipgeo?apiKey=${API_KEY}&ip=${ip}`);
-        const geoData = await geoResponse.json();
+        ui.render(datos);
 
-        // Mostrar en pantalla
-        continentElement.textContent = geoData.location.continent_name;
-        cityElement.textContent = geoData.location.city;
-
-        // Extraer latitud y longitud
-        const latitud = geoData.location.latitude;
-        const longitud = geoData.location.longitude;
-
-        // Console logs 🔥
-        console.log("IP:", ip);
-        console.log("Latitud:", latitud);
-        console.log("Longitud:", longitud);
-        console.log("Moneda código:", geoData.currency.code);
-        console.log("Moneda nombre:", geoData.currency.name);
-        console.log("Símbolo:", geoData.currency.symbol);
-        console.log("Salida del sol:", geoData.time_zone.dst_start.utc);
-        console.log("Salida del sol:", geoData.time_zone.dst_end.utc);
-        // Opcional: todo el objeto
-        console.log("Geolocalización completa:", geoData);
+        console.log("Datos completos:", geoData);
 
     } catch (error) {
         console.error("Error:", error);
-        continentElement.textContent = "Error";
-        cityElement.textContent = "Error";
     }
 }
 
-// Evento botón
-button.addEventListener("click", obtenerGeolocalizacion);
-
-// Auto carga
-obtenerGeolocalizacion();
+btn.addEventListener("click", cargarDatos);
+cargarDatos();
